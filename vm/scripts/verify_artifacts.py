@@ -17,7 +17,7 @@ import os
 import re
 import sys
 
-FLAG_RE = re.compile(r"(HLC\{[0-9a-f]{10}\})")
+FLAG_RE = re.compile(r"(" + re.escape(os.environ.get("FLAG_PREFIX", "HLC")) + r"\{[0-9a-f]{10}\})")
 
 
 def all_flags_in_order(text):
@@ -43,10 +43,10 @@ def main():
             results[mapping_auth[i]] = flag
 
     # Flag 5: embedded in the curl download URL (hex chars only, no
-    # braces -- reconstruct the full HLC{...} form).
+    # braces -- reconstruct the full flag form).
     m = re.search(r"http://\S+/payload/([0-9a-f]{10})\.sh", bash_history)
     if m:
-        results["5"] = f"HLC{{{m.group(1)}}}"
+        results["5"] = f"{os.environ.get('FLAG_PREFIX', 'HLC')}{{{m.group(1)}}}"
 
     # Flags 6, 10: remaining flags in .bash_history, in order.
     history_flags = all_flags_in_order(bash_history)

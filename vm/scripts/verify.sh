@@ -12,6 +12,7 @@ PORT=2273
 HOST="ctfbuilder@127.0.0.1"
 SSH_OPTS=(-i "$KEY" -p "$PORT" -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile=/dev/null -o ConnectTimeout=10)
 RELEASE_SECRET=$(cat ../organizer/release-secret.txt)
+FLAG_PREFIX="${FLAG_PREFIX:-HLC}"
 
 SSH() { ssh "${SSH_OPTS[@]}" "$HOST" "$@"; }
 
@@ -24,19 +25,20 @@ echo "== Running the real plain-text extraction, on the guest, against the downl
 scp -i "$KEY" -P "$PORT" -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile=/dev/null \
   /tmp/ai-authlog-verify.zip "$HOST:/tmp/"
 RESULT_JSON=$(SSH "cd /tmp && rm -rf authlog-verify && mkdir authlog-verify && cd authlog-verify && \
-  unzip -q /tmp/ai-authlog-verify.zip && python3 /tmp/verify_artifacts.py .")
+  unzip -q /tmp/ai-authlog-verify.zip && FLAG_PREFIX=$FLAG_PREFIX python3 /tmp/verify_artifacts.py .")
 echo "Extracted: $RESULT_JSON"
 
 echo "== Checking every extracted flag against the HMAC-derived expected value =="
-python3 - "$RELEASE_SECRET" "$RESULT_JSON" <<'PYEOF'
+python3 - "$RELEASE_SECRET" "$RESULT_JSON" "$FLAG_PREFIX" <<'PYEOF'
 import hmac, hashlib, json, sys
 
 secret = sys.argv[1]
 results = json.loads(sys.argv[2])
+flag_prefix = sys.argv[3]
 
 def flag_for(n):
     d = hmac.new(secret.encode(), f"afterimage-veteran-authlog:{n}".encode(), hashlib.sha256).hexdigest()
-    return f"HLC{{{d[:10]}}}"
+    return f"{flag_prefix}{{{d[:10]}}}"
 
 ok = True
 for n in range(1, 11):
