@@ -30,7 +30,7 @@ Flag 5  -- .bash_history: the curl payload download's URL path (a86c11d136.sh)
 Flag 6  -- .bash_history: the chmod +x comment on that same payload
 Flag 7  -- crontab.txt: the beacon-job comment
 Flag 8  -- crontab.txt: the @reboot persistence-job comment
-Flag 9  -- .bash_history: the new-SSH-key persistence note
+Flag 9  -- auth.log: the new-SSH-key persistence note
 Flag 10 -- .bash_history: the final `history -c` cleanup line
 ```
 
